@@ -504,6 +504,7 @@
       '<button data-act="ficha-cerrar" aria-label="Cerrar">×</button></header>' +
       '<div class="segmented ficha-tabs" role="tablist">' + tabs + "</div>" +
       '<div class="ficha-cuerpo">' +
+      '<figure class="ficha-retrato"><img src="img/personajes/' + encodeURIComponent(f.id) + '.png" alt="Retrato de ' + esc(f.nombre) + '" onerror="this.parentNode.hidden=true"></figure>' +
       '<section><h3>Cifras</h3>' + stats + ahora + '<p class="nota">' + esc(f.alcance_texto) + "</p></section>" +
       '<section><h3>Fuerte y débil</h3><ul class="chips">' + chips(f.fuertes, "fuerte", "Nada destacable") + chips(f.debiles, "debil", "Sin puntos débiles destacados") + "</ul></section>" +
       '<section><h3>Rasgo · ' + esc(f.rasgo_nombre) + "</h3><p>" + esc(f.rasgo_texto) + "</p></section>" +

@@ -131,8 +131,18 @@ body[data-tema="light"] { background: #f8edcd; }
 .chips li.fuerte::before { content: "+"; }
 .chips li.debil::before { content: "−"; }
 .moral { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 14px; }
+/* El retrato de la ficha: la figura recortada, sobre un halo calido, respirando despacio */
+.ficha-retrato { margin: 0; display: grid; place-items: end center; min-height: 230px; padding-top: 8px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: radial-gradient(ellipse 60% 55% at 50% 62%, color-mix(in srgb, var(--cheddar) 32%, transparent), transparent 72%), var(--surface); }
+.ficha-retrato[hidden] { display: none; }
+.ficha-retrato img { display: block; max-width: 100%; max-height: 270px; width: auto; height: auto; filter: drop-shadow(0 6px 8px #0000003a);
+  transform-origin: 50% 100%; animation: respirar 4.5s ease-in-out infinite; }
+@keyframes respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018) translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { .ficha-retrato img { animation: none; } }
 @media (max-width: 700px) {
   .ficha-cuerpo { grid-template-columns: 1fr; }
+  .ficha-retrato { min-height: 0; }
+  .ficha-retrato img { max-height: 200px; }
   .ficha-modal { padding: 14px 14px 18px; max-height: 100%; }
   .menu-backdrop { padding: 10px; }
 }
