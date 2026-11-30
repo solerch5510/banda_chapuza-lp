@@ -128,5 +128,7 @@ mime(json, 'application/json; charset=UTF-8').
 mime(txt,  'text/plain; charset=UTF-8').
 mime(svg,  'image/svg+xml').
 mime(png,  'image/png').
+mime(jpg,  'image/jpeg').
+mime(jpeg, 'image/jpeg').
 mime(ico,  'image/x-icon').
 mime(woff2, 'font/woff2').

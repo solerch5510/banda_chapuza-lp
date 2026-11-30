@@ -58,6 +58,16 @@
     return m ? m.join("").slice(0, 2) : String(nombre || "?").charAt(0).toUpperCase();
   }
 
+  // Los retratos (img/retratos/<tipo>.jpg): de un miembro por su id, de un enemigo por su tipo (e(rata_quesera, 2)).
+  // Quien no tiene retrato sigue con sus iniciales.
+  var RETRATOS = ["baldomero", "pimentina", "rufino", "tuerca", "rata_quesera", "bandido_torpe", "bandido_montado", "moho_saltarin",
+    "seta_belicosa", "seta_curandera", "ganso_de_peaje", "ballestero_oxidado", "gran_roquefort"];
+  function tipoDe(id) { var t = String(id || "").match(/^e\((\w+)/); return t ? t[1] : String(id || ""); }
+  function retrato(id) {
+    var t = tipoDe(id);
+    return RETRATOS.indexOf(t) >= 0 ? '<img class="retrato' + (/^e\(/.test(String(id)) ? " de-enemigo" : "") + '" src="img/retratos/' + t + '.jpg" alt="" loading="lazy">' : "";
+  }
+
   var ICONOS = {
     cheese: '<path d="M3 10 14 4l7 6v9H3Z"/><path d="M3 10h18"/><circle cx="9" cy="15" r="1.3"/><circle cx="16" cy="17" r="1"/>',
     sword: '<path d="m14 4 6-1-1 6L9 19l-4-4Z"/><path d="m12 12 4 4M6 14l-3 3 4 4 3-3"/>',
@@ -275,7 +285,7 @@
     var clsEstado = m.estado === "huelga" ? "strike" : (m.estado === "caido" ? "fallen" : "");
     var etiquetaEstado = m.estado === "huelga" ? "En huelga" : (m.estado === "caido" ? "Caído" : "");
     return '<article class="member-card clicable ' + (critico ? "critical" : "") + " " + clsEstado + '" data-act="ficha:' + esc(m.id) + '" title="Ver la ficha de ' + esc(m.nombre) + '" tabindex="0">' +
-      '<div class="member-top"><div class="portrait">' + esc(iniciales(m.nombre)) + "</div>" +
+      '<div class="member-top"><div class="portrait' + (retrato(m.id) ? " con-img" : "") + '">' + (retrato(m.id) || esc(iniciales(m.nombre))) + "</div>" +
       '<div class="member-title"><strong>' + esc(m.nombre) + "</strong><span>" + esc(mayus(m.rol)) + "</span></div>" +
       '<span class="status-dot ' + (critico || clsEstado ? "bad" : "") + '"></span></div>' +
       medidor(m.vida, m.vida_max, "life") +
@@ -532,20 +542,21 @@
   // En combate: la Banda a un lado y los enemigos al otro, cada uno con su frente y su retaguardia. La ficha de
   // un enemigo es un atajo para atacarlo; una ficha con anillo es a quien le toca.
   function fichaHeroe(m, turno, conNombre) {
-    var cls = "ficha heroe" + (m.id === turno ? " turno" : "") + (m.estado === "caido" ? " caido" : "") + (m.estado === "huelga" ? " huelga" : "");
+    var cls = "ficha heroe" + (m.id === turno ? " turno" : "") + (m.estado === "caido" ? " caido" : "") + (m.estado === "huelga" ? " huelga" : "") + (retrato(m.id) ? " con-img" : "");
     var nombre = String(m.nombre).replace(/^(Sir|Madame) /, "");
     return '<span class="celda-ficha"><span class="' + cls + '" title="' + esc(m.nombre + " · vida " + m.vida + "/" + m.vida_max +
-      (m.estado === "huelga" ? " · en huelga" : "") + (m.estado === "caido" ? " · caído" : "")) + '">' + esc(iniciales(m.nombre)) + "</span>" +
+      (m.estado === "huelga" ? " · en huelga" : "") + (m.estado === "caido" ? " · caído" : "")) + '">' + (retrato(m.id) || esc(iniciales(m.nombre))) + "</span>" +
       (conNombre ? "<small>" + esc(nombre) + "</small>" : "") + "</span>";
   }
 
   function fichaEnemigo(e, repetidos) {
     var n = (String(e.id).match(/(\d+)\)?$/) || [])[1];
     var etiqueta = iniciales(e.nombre) + (repetidos[e.tipo_enemigo] > 1 && n ? n : "");
-    var cls = "ficha enemigo" + (e.caido ? " caido" : "");
+    var cls = "ficha enemigo" + (e.caido ? " caido" : "") + (retrato(e.id) ? " con-img" : "");
+    var num = repetidos[e.tipo_enemigo] > 1 && n ? '<b class="num">' + esc(n) + "</b>" : "";
     var titulo = e.nombre + " · vida " + e.vida + "/" + e.vida_max + (e.caido ? " · caído" : (e.aturdido ? " · aturdido" : "") + " · pulsa para atacarlo");
     var accion = e.caido ? "" : ' data-cmd="atacar(' + esc(e.id) + ')"';
-    return '<span class="celda-ficha"><button class="' + cls + '"' + accion + (e.caido ? " disabled" : "") + ' title="' + esc(titulo) + '">' + esc(etiqueta) + "</button></span>";
+    return '<span class="celda-ficha"><button class="' + cls + '"' + accion + (e.caido ? " disabled" : "") + ' title="' + esc(titulo) + '">' + (retrato(e.id) ? retrato(e.id) + num : esc(etiqueta)) + "</button></span>";
   }
 
   function formacionHTML() {
@@ -738,7 +749,7 @@
     if (!c) return "";
     return '<div class="enemy-strip">' + c.enemigos.map(function (e) {
       var pct = e.vida_max ? Math.max(0, e.vida / e.vida_max * 100) : 0;
-      return '<article class="enemy-card"' + (e.caido ? ' style="opacity:.55"' : "") + '><div class="enemy-icon">' + icono("skull", 19) + "</div><div><strong>" + esc(e.nombre) + "</strong><span>" +
+      return '<article class="enemy-card' + (e.aturdido ? " aturdido" : "") + (retrato(e.id) ? " con-retrato" : "") + '"' + (e.caido ? ' style="opacity:.55"' : "") + '><div class="enemy-icon' + (retrato(e.id) ? " con-img" : "") + '">' + (retrato(e.id) || icono("skull", 19)) + "</div><div><strong>" + esc(e.nombre) + "</strong><span>" +
         (e.caido ? "Caído" : esc(mayus(e.fila)) + (e.aturdido ? " · aturdido" : "")) + '</span><div class="enemy-life"><i style="width:' + pct + '%"></i></div></div><b>' + e.vida + "/" + e.vida_max + "</b></article>";
     }).join("") + "</div>";
   }
@@ -746,7 +757,7 @@
   function bannerCombate() {
     var c = S.estado.combate;
     if (!c) return "";
-    var chips = c.orden.map(function (o, i) { return '<i title="' + esc(o.nombre) + '"' + (i === 0 ? ' style="outline:2px solid #fff"' : "") + ">" + esc(iniciales(o.nombre)) + "</i>"; }).join("");
+    var chips = c.orden.map(function (o, i) { return '<i title="' + esc(o.nombre) + '"' + (retrato(o.id) ? ' class="con-img"' : "") + (i === 0 ? ' style="outline:2px solid #fff"' : "") + ">" + (retrato(o.id) || esc(iniciales(o.nombre))) + "</i>"; }).join("");
     return '<div class="combat-banner">' + icono("sword", 23) + "<div><span>COMBATE · RONDA " + c.ronda + "</span><strong>Turno de " + esc(c.turno.nombre) + '</strong></div><div class="turn-order">' + chips + "</div></div>";
   }
 

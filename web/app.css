@@ -193,3 +193,23 @@ body[data-tema="light"] { background: #f8edcd; }
 /* Las capas del diseno (menu, selector) se colocan sobre el marco del juego */
 .game-frame { position: relative; }
 .game-frame.cronica-vista, .game-frame.desktop-game > .chronicle, .game-frame.desktop-game > .system-state { flex: 1; }
+
+/* Los retratos (img/retratos/): en las tarjetas de la Banda, en las de los enemigos, en la fila de turnos y en la
+   formacion. Llevan su fondo de pergamino; el circulo los recorta. Quien no tiene retrato sigue con sus iniciales. */
+.con-img { padding: 0; overflow: hidden; position: relative; background: #efe5cc; }
+.con-img > img.retrato { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.con-img > img.retrato.de-enemigo { transform: scale(1.22); transform-origin: 50% 42%; }
+.member-top .portrait.con-img { width: 42px; height: 42px; border-width: 2px; border-color: color-mix(in srgb, var(--cheddar) 55%, var(--line)); flex: none; }
+.enemy-card.con-retrato { grid-template-columns: 42px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 7px; row-gap: 0; }
+.enemy-card.con-retrato > .enemy-icon { grid-row: 1 / span 2; }
+.enemy-card.con-retrato > b { grid-column: 2; justify-self: end; }
+.enemy-card.con-retrato strong { word-break: normal; overflow-wrap: normal; hyphens: manual; }
+.enemy-icon.con-img { width: 42px; height: 42px; border: 2px solid color-mix(in srgb, var(--no) 60%, var(--line)); }
+.enemy-card.aturdido .enemy-icon.con-img { animation: mareo 1.6s ease-in-out infinite; }
+@keyframes mareo { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.turn-order i.con-img { width: 28px; height: 28px; border-width: 2px; }
+.ficha.con-img { width: 40px; height: 40px; }
+.ficha.con-img .num { position: absolute; right: -2px; bottom: -2px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 99px;
+  background: var(--no); color: #fff; font: 700 10px/15px Inter, system-ui, sans-serif; text-align: center; }
+.ficha.caido > img.retrato, .member-card.fallen .portrait > img.retrato, .enemy-card[style*="opacity"] .enemy-icon > img.retrato { filter: grayscale(1); }
+@media (prefers-reduced-motion: reduce) { .enemy-card.aturdido .enemy-icon.con-img { animation: none; } }

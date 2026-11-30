@@ -833,6 +833,16 @@ test(la_ficha_del_personaje_esta_en_la_web) :-
     forall(member(Pieza, ['fichaHTML', 'abrirFicha', '/api/fichas', 'ficha-cerrar', 'Personajes y habilidades', 'ficha:', '¿Suben de nivel?']),
            assertion(contiene(J, Pieza))).
 
+test(cada_personaje_y_cada_enemigo_tiene_su_retrato) :-
+    leer_texto('web/app.js', J),
+    findall(Id, ( mundo:personaje(Id, _, _, _, _, _, _) ; mundo:enemigo(Id, _, _, _) ), Ids),
+    forall(member(Id, Ids),
+           (   atomic_list_concat(['web/img/retratos/', Id, '.jpg'], Ruta),
+               assertion(exists_file(Ruta)),
+               format(atom(Entrada), '"~w"', [Id]),
+               assertion(contiene(J, Entrada))
+           )).
+
 :- end_tests(la_web).
 
 :- begin_tests(el_servidor, [setup(arrancar), cleanup(parar_servidor)]).
@@ -926,6 +936,15 @@ test(los_archivos_de_la_web_se_sirven_con_su_tipo) :-
                                   read_stream_to_codes(S, Cs), close(S)),
                assertion(C == 200), assertion(contiene(T, Tipo)),
                assertion(Cs \== [])
+           )).
+
+test(los_retratos_se_sirven_como_jpeg) :-
+    forall(member(A, ['/img/retratos/baldomero.jpg', '/img/retratos/gran_roquefort.jpg']),
+           (   url(A, Url),
+               setup_call_cleanup(http_open(Url, S, [status_code(C), header(content_type, T)]),
+                                  ( set_stream(S, type(binary)), read_stream_to_codes(S, Bs) ), close(S)),
+               assertion(C == 200), assertion(T == 'image/jpeg'),
+               Bs = [B1, B2|_], assertion(B1-B2 == 0xFF-0xD8)
            )).
 
 test(un_archivo_que_no_existe_da_404) :-
